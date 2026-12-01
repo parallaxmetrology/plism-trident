@@ -1,0 +1,62 @@
+{
+ "gate_otsu": {
+  "fields": 156,
+  "switched": 28,
+  "AT2_only": 18,
+  "GT450_only": 10,
+  "mean_section_switch_fraction": 0.1795,
+  "area_ratio_median": 0.9328,
+  "area_ratio_min": 0.5961,
+  "area_ratio_max": 8.4047,
+  "GT450_smaller": 12,
+  "near_empty": []
+ },
+ "tqc": {
+  "fields": 156,
+  "switched": 1,
+  "AT2_only": 1,
+  "GT450_only": 0,
+  "mean_section_switch_fraction": 0.0064,
+  "area_ratio_median": 0.9901,
+  "area_ratio_min": 0.9757,
+  "area_ratio_max": 0.9957,
+  "GT450_smaller": 13,
+  "near_empty": []
+ },
+ "tqc_art": {
+  "fields": 156,
+  "switched": 1,
+  "AT2_only": 1,
+  "GT450_only": 0,
+  "mean_section_switch_fraction": 0.0064,
+  "area_ratio_median": 0.9902,
+  "area_ratio_min": 0.9757,
+  "area_ratio_max": 1.027,
+  "GT450_smaller": 12,
+  "near_empty": []
+ },
+ "icc_tqc": {
+  "fields": 156,
+  "switched": 0,
+  "AT2_only": 0,
+  "GT450_only": 0,
+  "mean_section_switch_fraction": 0.0,
+  "area_ratio_median": 0.9978,
+  "area_ratio_min": 0.9899,
+  "area_ratio_max": 1.0067,
+  "GT450_smaller": 10,
+  "near_empty": []
+ },
+ "icc_tqc_art": {
+  "fields": 156,
+  "switched": 0,
+  "AT2_only": 0,
+  "GT450_only": 0,
+  "mean_section_switch_fraction": 0.0,
+  "area_ratio_median": 0.998,
+  "area_ratio_min": 0.9896,
+  "area_ratio_max": 1.0068,
+  "GT450_smaller": 9,
+  "near_empty": []
+ }
+}

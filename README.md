@@ -8,10 +8,14 @@ The same 13 H&E tissue-array sections, each scanned on Aperio AT2 and Aperio GT4
 | GrandQC | 1 | 0 / 1 | 0.992 | 0 |
 | Otsu | 28 | 18 / 10 | 0.933 | 4 |
 | HEST + artifact removal | 26 | 10 / 16 | 0.998 | 53 |
+| TissueQC (v1.2.0, TRIDENT 27f7247) | 1 | 1 / 0 | 0.990 | 0 |
+| TissueQC `--remove_artifacts` (v1.2.0) | 1 | 1 / 0 | 0.990 | 0 |
 
 For context, HistoQC's default pipeline switched 52 of the same 156 fields ([parallaxmetrology/plism-histoqc](https://github.com/parallaxmetrology/plism-histoqc)).
 
 **v1.1.0 (25 November 2026): colour-profile rerun.** Both scanners embed an ICC profile in the file, and TRIDENT does not apply it. With each region converted from the scan's own profile to sRGB, and nothing else changed, the three segmenters switch 0, 0 and 4 fields; with artifact removal, 53, because the artifact step keeps less of the AT2 tissue. Details, gate and data in [colour-profile/](colour-profile/README.md). The v1.0 data, results and scripts are unchanged; `reproduce.py`, this README and `SHA256SUMS` were extended.
+
+**v1.2.0 (1 December 2026): TissueQC.** Run at the maintainer's request on TRIDENT main at 27f7247 (TissueQC weights v1.1.0), with and without `--remove_artifacts`, on the default read and with the colour profiles applied. One field switches on the default read in both modes and none with the profiles applied. Artifact removal keeps 99.7% of the AT2 region and 99.9% of GT450 on the default read, 99.9% of both with the profiles. TissueQC's regions cover nearly the whole section here (155 or 156 of 156 fields in on each scan), so the area ratios and kept shares say more than the field count. Details, gate and data in [tissueqc/](tissueqc/README.md). Earlier files are unchanged; `reproduce.py`, this README and `SHA256SUMS` were extended.
 
 Open **LABBOOK.html** for the full record: plan and addenda, technical gate, per-section tables, switched fields, contour overlays, secondary readings, deviations and scope. Discussion upstream: [mahmoodlab/TRIDENT#250](https://github.com/mahmoodlab/TRIDENT/issues/250).
 
@@ -21,7 +25,7 @@ With Python 3.10 or newer, numpy and shapely 2:
 
     python3 reproduce.py
 
-This reads the stored TRIDENT regions (`regions/`), the field polygons (`fields/`) and the recorded resolutions (`run_meta/`), and recomputes every field fraction and decision, every section area and the switch counts. It also confirms that the two repeat runs are identical to the first runs and that `PLAN.md` and the addenda match their recorded SHA-256. Since v1.1.0 it does the same for the colour-profile rerun in `colour-profile/`, including its gate. It prints `ALL MATCH` and exits 0 when everything agrees with the shipped results. No slides, GPU or TRIDENT install are needed; it takes about a minute.
+This reads the stored TRIDENT regions (`regions/`), the field polygons (`fields/`) and the recorded resolutions (`run_meta/`), and recomputes every field fraction and decision, every section area and the switch counts. It also confirms that the two repeat runs are identical to the first runs and that `PLAN.md` and the addenda match their recorded SHA-256. Since v1.1.0 it does the same for the colour-profile rerun in `colour-profile/`, including its gate. Since v1.2.0 it also covers the TissueQC run in `tissueqc/`. It prints `ALL MATCH` and exits 0 when everything agrees with the shipped results. No slides, GPU or TRIDENT install are needed; it takes about a minute.
 
 ## Contents
 
@@ -34,6 +38,7 @@ This reads the stored TRIDENT regions (`regions/`), the field polygons (`fields/
 - `LABBOOK.html`: self-contained record of the study. Its file list describes the original working folder (job folders, logs, issue drafts); this repository carries the parts listed here.
 - `figs/`: contour overlay figures. `weights.sha256`: SHA-256 of the three model weight files used.
 - `colour-profile/`: the v1.1.0 rerun with each scan's embedded colour profile applied: its own plan, regions, run metadata, results, scripts and lab book (see its README).
+- `tissueqc/`: the v1.2.0 TissueQC run (default read and profile applied, with and without artifact removal): its own plan, regions, run metadata, results, scripts, audit and lab book (see its README).
 - `SHA256SUMS`: SHA-256 of every file except itself and `.gitignore`.
 
 ## Running the segmentation yourself
@@ -43,7 +48,7 @@ TRIDENT at commit `c07bf25b9ad937bc6c8af8ea4ef16eb9979bbe8a`, torch 2.15.0, Open
 ## Sources and licences
 
 - Images: PLISM, Original Whole Slide Images Dataset, version 1, Mieko Ochi, Daisuke Komura, Takumi Onoyama and Shumpei Ishikawa, https://doi.org/10.25452/figshare.plus.24988074.v1, CC BY 4.0. Contour overlays in `figs/` and the lab book are adapted from these images.
-- Segmentation: TRIDENT, Mahmood Lab, https://github.com/mahmoodlab/TRIDENT, CC BY-NC-ND 4.0. The regions in `regions/` are its outputs on the images above.
+- Segmentation: TRIDENT, Mahmood Lab, https://github.com/mahmoodlab/TRIDENT, CC BY-NC-ND 4.0. The regions in `regions/`, `colour-profile/regions/` and `tissueqc/regions/` are its outputs on the images above. TissueQC weights: https://huggingface.co/JaumeLab/TissueQC (Apache-2.0); not included.
 
 Code in this repository is MIT licensed (see LICENSE). Images and contour overlays derived from PLISM keep its CC BY 4.0 terms; TRIDENT is not included and keeps its own licence.
 

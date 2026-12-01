@@ -5,7 +5,8 @@
 Needs Python 3.10+, numpy and shapely 2. No slides or TRIDENT install needed. Reads regions/, fields/ and
 run_meta/, recomputes results/fields.csv, sections.csv and the switch counts in summary.json and
 artifact_repeat.json, and reports any difference from the shipped tables. Since v1.1.0 it does the same for the
-colour-profile rerun in colour-profile/, including its gate. Exit code 0 means all match.
+colour-profile rerun in colour-profile/, including its gate, and since v1.2.0 for the TissueQC run in tissueqc/.
+Exit code 0 means all match.
 """
 import csv, gzip, hashlib, json, sys
 from pathlib import Path
@@ -113,6 +114,22 @@ for label, A, h, ha in [('default read', areas, 'hest', 'hest_artifacts'), ('pro
 lower = sum(cp_areas[('icc_hest_artifacts', x, 'AT2')] / cp_areas[('icc_hest', x, 'AT2')] <
             areas[('hest_artifacts', x, 'AT2')] / areas[('hest', x, 'AT2')] for x in secs)
 print(f'artifact step keeps a smaller share of AT2 tissue with the profile applied on {lower} of {len(secs)} sections')
+
+# TissueQC run (added 1 December 2026; see tissueqc/README.md)
+TQ = ROOT / 'tissueqc'
+want = (TQ / 'PLAN.sha256').read_text().split()[0]
+check(want == hashlib.sha256((TQ / 'PLAN.md').read_bytes()).hexdigest(), 'tissueqc/PLAN.md hash differs from its PLAN.sha256')
+scans = sorted(p.name[:-len('.geojson.gz')] for p in (TQ / 'regions' / 'gate_otsu').glob('*.geojson.gz'))
+nonzero = [sc for sc in scans if region('otsu', sc).symmetric_difference(region('gate_otsu', sc, TQ)).area != 0]
+check(len(scans) == 26 and not nonzero, f'tissueqc gate_otsu: {len(scans)} scans, differing: {nonzero}')
+print(f'tissueqc gate_otsu {len(scans)} scans, {len(nonzero)} differ from the original regions')
+tq_areas = score(['tqc', 'tqc_art', 'icc_tqc', 'icc_tqc_art'], TQ)
+shipped_kept = json.loads((TQ / 'results/kept.json').read_text())
+for label, plain, art in [('default read', 'tqc', 'tqc_art'), ('profile applied', 'icc_tqc', 'icc_tqc_art')]:
+    kept = {s: sum(tq_areas[(art, x, s)] for x in secs) / sum(tq_areas[(plain, x, s)] for x in secs) for s in SCANS}
+    for s in SCANS:
+        check(abs(kept[s] - shipped_kept[art][f'{s}_pooled']) < 1e-4, f'tissueqc {art} {s}: kept {kept[s]:.5f} vs shipped')
+    print(f'TissueQC --remove_artifacts, {label:15s} keeps {kept["AT2"]:.1%} of AT2 tissue, {kept["GT450"]:.1%} of GT450')
 
 print('\nALL MATCH' if not problems else '\n' + '\n'.join(problems))
 sys.exit(1 if problems else 0)
